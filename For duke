@@ -1,0 +1,74 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- Create GUI
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+screenGui.Name = "RPNameGui"
+screenGui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0, 250, 0, 40)
+frame.Position = UDim2.new(1, -260, 1, -50) -- Bottom-right corner
+frame.BackgroundColor3 = Color3.new(0, 0, 0)
+frame.BorderSizePixel = 0
+frame.Name = "MainFrame"
+
+local textBox = Instance.new("TextBox", frame)
+textBox.Size = UDim2.new(0.6, -10, 1, -10)
+textBox.Position = UDim2.new(0, 5, 0, 5)
+textBox.PlaceholderText = "Enter RP name"
+textBox.Text = ""
+textBox.ClearTextOnFocus = false
+textBox.TextColor3 = Color3.new(1, 1, 1)
+textBox.BackgroundColor3 = Color3.new(0.2, 0.2, 0.2)
+textBox.BorderSizePixel = 0
+textBox.TextScaled = true
+
+local button = Instance.new("TextButton", frame)
+button.Size = UDim2.new(0.4, -10, 1, -10)
+button.Position = UDim2.new(0.6, 5, 0, 5)
+button.Text = "Submit"
+button.TextColor3 = Color3.new(1, 1, 1)
+button.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+button.BorderSizePixel = 0
+button.TextScaled = true
+
+-- Cooldown
+local canSubmit = true
+
+button.MouseButton1Click:Connect(function()
+	if not canSubmit then return end
+	canSubmit = false
+	
+	local rpName = textBox.Text
+	if rpName == "" then
+		canSubmit = true
+		return
+	end
+
+	-- Create or update name above head
+	local head = character:WaitForChild("Head")
+	local tag = head:FindFirstChild("RPNameTag")
+	if not tag then
+		tag = Instance.new("BillboardGui")
+		tag.Name = "RPNameTag"
+		tag.Adornee = head
+		tag.Size = UDim2.new(0, 200, 0, 30)
+		tag.StudsOffset = Vector3.new(0, 2.5, 0)
+		tag.AlwaysOnTop = true
+		tag.Parent = head
+
+		local textLabel = Instance.new("TextLabel", tag)
+		textLabel.Size = UDim2.new(1, 0, 1, 0)
+		textLabel.BackgroundTransparency = 1
+		textLabel.TextColor3 = Color3.new(1, 1, 1)
+		textLabel.TextScaled = true
+		textLabel.Name = "RPText"
+	end
+
+	tag.RPText.Text = rpName
+
+	task.wait(1)
+	canSubmit = true
+end)
